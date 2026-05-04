@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: platform-support
+  labels:
+    app.kubernetes.io/managed-by: kubectl
+    environment: production
+    owner: shivam74826
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: platform-support-quota
+  namespace: platform-support
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: "4Gi"
+    limits.cpu: "8"
+    limits.memory: "8Gi"
+    pods: "20"
+    services: "10"

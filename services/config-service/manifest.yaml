@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: config-service
+  namespace: platform
+  labels:
+    app: config-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: config-service
+  template:
+    metadata:
+      labels:
+        app: config-service
+    spec:
+      containers:
+        - name: config-service
+          image: shivam74826/config-service:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: CONFIG_STORE_PATH
+              value: "/etc/config-store"
+            - name: REFRESH_INTERVAL_SECONDS
+              value: "60"
+          volumeMounts:
+            - name: config-store
+              mountPath: /etc/config-store
+              readOnly: true
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "150m"
+              memory: "128Mi"
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: config-store
+          configMap:
+            name: platform-runtime-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: config-service
+  namespace: platform
+spec:
+  selector:
+    app: config-service
+  ports:
+    - port: 8080
+      targetPort: 8080
+  type: ClusterIP
